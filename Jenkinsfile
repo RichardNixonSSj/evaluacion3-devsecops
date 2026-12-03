@@ -18,14 +18,15 @@ pipeline {
             }
         }
         stage('3. Pruebas Seguridad OWASP ZAP') {
-            steps {
-                sh '''
-                docker run --rm --network ${NET_NAME} -v $(pwd):/zap/wrk/:rw \
-                ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-                -t http://${APP_NAME}-test:5000 -r zap_report.html || true
-                '''
-            }
-        }
+    steps {
+        sh '''
+        docker run --rm -u 0 --network ${NET_NAME} -v /c/Users/matia/OneDrive/Escritorio/lab-devsecops:/zap/wrk/:rw \
+        ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+        -t http://${APP_NAME}-test:5000 -r zap_report.html || true
+        cp /c/Users/matia/OneDrive/Escritorio/lab-devsecops/zap_report.html . || true
+        '''
+    }
+}
         stage('4. Despliegue Produccion') {
             steps {
                 sh 'docker rm -f ${APP_NAME}-prod || true'
